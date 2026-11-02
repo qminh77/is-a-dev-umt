@@ -1,0 +1,51 @@
+# is-a-dev-umt
+
+**Free domains. Built for developers.**
+
+[umt.media](https://umt.media) is an independent, non-commercial community project. Developers can register a subdomain, manage its Cloudflare DNS records, and connect it to their hosting provider. The web dashboard, API, and `umt` CLI use the same DNS operations.
+
+## Run locally
+
+Use Node.js 22.12 or later and npm. Wrangler emulates D1 and R2 locally.
+
+```bash
+npm ci
+npm run db:migrate:local
+cp .dev.vars.example .dev.vars
+npm run build:worker
+npm run preview
+```
+
+Open `http://127.0.0.1:8787`. For the interactive verification flows, set `NEXT_PUBLIC_TURNSTILE_SITE_KEY` at build time and `TURNSTILE_SECRET_KEY` in `.dev.vars`. Use `.env.local` with `npm run dev` for Next.js development.
+
+```bash
+npm run typecheck
+npm run lint
+npm test
+npm run test:worker-auth
+npm run test:worker-migration
+```
+
+## CLI and API
+
+The CLI package is `@is-a-dev-umt/cli`. Run it from the checkout with `npm run build:cli` and `node cli/dist/index.js --help`. Create an API key in the dashboard before calling authenticated commands.
+
+```bash
+umt login YOUR_API_KEY
+umt claim my-project --target my-project.vercel.app --domain umt.media
+umt list
+```
+
+Once DNS is confirmed, add `my-project.umt.media` as a custom domain in the project's hosting provider. See the [hosting guide](docs/tutorials/platform-guide.md) and [DNS guide](docs/tutorials/dns-management.md).
+
+## Architecture and deployment
+
+Next.js runs through OpenNext on Cloudflare Workers. The Worker binds D1 as `DB` and a private R2 bucket as `STORAGE`. Cloudflare DNS is the DNS provider. Routes live in `src/app`, the CLI in `cli`, and the TypeScript SDK in `packages/sdk`.
+
+D1 stores application data, including identity, DNS operation state, billing history, webhook queues, and assistant conversations. Ownership certificate metadata lives in D1 and the PDF files are stored in private R2. The [Cloudflare guide](docs/cloudflare.md) covers environment configuration, offline import, validation, and rollback. The Worker tests run against a local preview, including the CLI and SDK.
+
+See [Security verification](docs/security-verification.md) for the checked controls and local test coverage.
+
+## License and attribution
+
+The project is distributed under the [MIT License](LICENSE). It is derived from the [upstream SubDNS project](https://github.com/prince-m2hgamerz/subdns). The original copyright and license notice are retained.

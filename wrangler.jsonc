@@ -1,0 +1,26 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "is-a-dev-umt",
+  "main": "workers/entry.ts",
+  "compatibility_date": "2026-11-03",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "minify": true,
+  "assets": {
+    "binding": "ASSETS",
+    "directory": ".open-next/assets"
+  },
+  "triggers": { "crons": ["0 * * * *", "* * * * *"] },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "is-a-dev-umt-db",
+      "migrations_dir": "migrations/d1"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "STORAGE",
+      "bucket_name": "is-a-dev-umt-storage"
+    }
+  ]
+}
