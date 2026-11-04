@@ -1,9 +1,9 @@
 import "server-only";
-import { getCloudflareContext } from "@opennextjs/cloudflare";
+import { getDataBindings } from "@/lib/db/bindings";
 import { drizzle } from "drizzle-orm/d1";
 
 export function getD1(): D1Database {
-  return getCloudflareContext().env.DB;
+  return getDataBindings().DB;
 }
 
 export function getDatabase() {

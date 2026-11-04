@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getCloudflareContext } from "@opennextjs/cloudflare";
+import { getDataBindings } from "@/lib/db/bindings";
 import { listDnsRecords } from "@/lib/cloudflare";
 import { getDnsSummary } from "@/lib/db/dns-summary";
 import { countUsers } from "@/lib/db/users";
@@ -20,7 +20,7 @@ async function check(id: string, label: string, operation?: () => Promise<unknow
 }
 
 export async function GET() {
-  const { DB, STORAGE } = getCloudflareContext().env;
+  const { DB, STORAGE } = getDataBindings();
   const dnsConfigured = Boolean(process.env.CLOUDFLARE_API_TOKEN && process.env.CLOUDFLARE_ZONE_ID);
   const [services, counts] = await Promise.all([
     Promise.all([

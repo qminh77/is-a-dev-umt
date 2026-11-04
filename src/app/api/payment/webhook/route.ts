@@ -1,3 +1,4 @@
+import { requestIp } from "@/lib/security/request-ip";
 import { NextResponse } from "next/server";
 import { billingErrorResponse } from "@/lib/billing-http";
 import { paidWebhook, signedWebhookMode, webhookEvent } from "@/lib/cashfree";
@@ -40,7 +41,7 @@ async function readPayload(request: Request) {
 export async function POST(req: Request) {
   try {
     const allowedIps = (process.env.CASHFREE_WEBHOOK_IPS ?? "").split(",").map((value) => value.trim()).filter(Boolean);
-    if (allowedIps.length && !allowedIps.includes(req.headers.get("cf-connecting-ip") ?? "")) {
+    if (allowedIps.length && !allowedIps.includes(requestIp(req) ?? "")) {
       throw new BillingError(403, "Forbidden");
     }
 

@@ -3,8 +3,7 @@ import { hashKey, takeRateLimit } from "../src/lib/security/rate-limit";
 import { rejectsRequestOrigin } from "../src/lib/security/request-origin";
 import { apiRequestsPerMinute } from "../src/lib/security/api-limits.js";
 import { brand } from "../packages/sdk/src/brand";
-import { dispatchWebhooks } from "../src/lib/webhook-dispatch";
-import { cleanPendingCertificates } from "../src/lib/db/ownership-certificates";
+import { runScheduled } from "./scheduled";
 import type { ExecutionContext, ScheduledController } from "@cloudflare/workers-types";
 
 function apiError(error: string, status: number, retryAfter: number) {
@@ -35,20 +34,8 @@ const worker = {
     return nextWorker.fetch(request, env, ctx);
   },
 
-  async scheduled(event: ScheduledController, env: CloudflareEnv) {
-    if (event.cron === "* * * * *") {
-      await dispatchWebhooks(env.DB, { allowedHosts: env.WEBHOOK_ALLOWED_HOSTS, appUrl: env.APP_URL });
-      return;
-    }
-    const now = Math.floor(Date.now() / 1000);
-    for (const table of ["rate_limits", "phone_challenges", "phone_login_grants", "account_tokens", "dns_deletion_receipts"]) {
-      await env.DB.prepare(`
-        DELETE FROM ${table} WHERE rowid IN (
-          SELECT rowid FROM ${table} WHERE expires_at <= ? ORDER BY expires_at LIMIT 5000
-        )
-      `).bind(now).run();
-    }
-    await cleanPendingCertificates(env, now);
+  scheduled(event: ScheduledController, env: CloudflareEnv) {
+    return runScheduled(event.cron, env);
   },
 };
 

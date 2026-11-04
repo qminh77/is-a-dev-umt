@@ -1,3 +1,4 @@
+import { requestIp } from "@/lib/security/request-ip";
 import { getD1 } from "@/lib/db";
 import { getUserById } from "@/lib/db/users";
 import { getRootDomain } from "@/lib/db/root-domains";
@@ -165,7 +166,7 @@ export async function POST(req: NextRequest) {
         event: "SECURITY_EVENT",
         description: `Abuse block: "${name}.${domain}" (score: ${totalScore})`,
         metadata: { name, domain, score: totalScore, abuseFlagId },
-        ip: req.headers.get("cf-connecting-ip") ?? undefined,
+        ip: requestIp(req) ?? undefined,
         userAgent: req.headers.get("user-agent") ?? undefined,
       });
       return NextResponse.json({ error: "This subdomain name was flagged by our security system and cannot be created." },

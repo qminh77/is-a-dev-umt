@@ -1,3 +1,4 @@
+import { requestIp } from "@/lib/security/request-ip";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { logActivity } from "@/lib/activity";
@@ -43,7 +44,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
       subdomainId: id,
       event: "SUBDOMAIN_UPDATED",
       metadata: { id, name: subdomain.full_domain, type: subdomain.type, dnsMode: subdomain.dns_mode },
-      ip: req.headers.get("cf-connecting-ip") ?? undefined,
+      ip: requestIp(req) ?? undefined,
       userAgent: req.headers.get("user-agent") ?? undefined,
     });
     return NextResponse.json({ subdomain: camelCaseKeys(subdomain) });
@@ -64,7 +65,7 @@ export async function DELETE(req: NextRequest, { params }: { params: Promise<{ i
         userId,
         event: "SUBDOMAIN_DELETED",
         metadata: { id, name: subdomain.full_domain },
-        ip: req.headers.get("cf-connecting-ip") ?? undefined,
+        ip: requestIp(req) ?? undefined,
         userAgent: req.headers.get("user-agent") ?? undefined,
       });
     }

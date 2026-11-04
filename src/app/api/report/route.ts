@@ -1,3 +1,4 @@
+import { requestIp } from "@/lib/security/request-ip";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { logActivity } from "@/lib/activity";
@@ -24,7 +25,7 @@ export async function POST(req: NextRequest) {
   if (!report) return NextResponse.json({ error: "Unable to save the report" }, { status: 503 });
   await logActivity({
     userId, type: "REPORT_SUBMITTED", description: "Report submitted",
-    ip: req.headers.get("cf-connecting-ip") ?? undefined, userAgent: req.headers.get("user-agent") ?? undefined,
+    ip: requestIp(req) ?? undefined, userAgent: req.headers.get("user-agent") ?? undefined,
     metadata: { reportId: report.id, type: report.type },
   });
   return NextResponse.json({ success: true, id: report.id });

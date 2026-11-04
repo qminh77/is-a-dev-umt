@@ -1,3 +1,4 @@
+import { requestIp } from "@/lib/security/request-ip";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { getD1 } from "@/lib/db";
@@ -18,7 +19,7 @@ export async function POST(req: NextRequest) {
     SELECT ?1, ?2, ?3, ?4, ?5
     WHERE NOT EXISTS (SELECT 1 FROM user_agreements WHERE user_id = ?2 AND agreement_type = ?3)
     RETURNING *
-  `).bind(crypto.randomUUID(), userId, input.data.agreementType, req.headers.get("cf-connecting-ip"),
+  `).bind(crypto.randomUUID(), userId, input.data.agreementType, requestIp(req),
     req.headers.get("user-agent")).first();
   if (!agreement) return NextResponse.json({ error: "Agreement already accepted" }, { status: 409 });
   return NextResponse.json({ agreement }, { status: 201 });

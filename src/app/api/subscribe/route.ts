@@ -1,3 +1,4 @@
+import { requestIp } from "@/lib/security/request-ip";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { logActivity } from "@/lib/activity";
@@ -12,7 +13,7 @@ export async function POST(req: NextRequest) {
   if (!input.success) return NextResponse.json({ error: "Valid email is required" }, { status: 400 });
 
   const db = getD1();
-  const ip = req.headers.get("cf-connecting-ip") ?? undefined;
+  const ip = requestIp(req) ?? undefined;
   if (!await takeRateLimit(db, await hashKey(`newsletter:${ip ?? "local"}`), 5, 900)) {
     return NextResponse.json({ error: "Too many requests. Try again later." },
       { status: 429, headers: { "Retry-After": "900" } });

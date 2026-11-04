@@ -1,3 +1,4 @@
+import { requestIp } from "@/lib/security/request-ip";
 import { NextRequest, NextResponse } from "next/server";
 import { logActivity } from "@/lib/activity";
 import { managedDnsProvider } from "@/lib/cloudflare";
@@ -33,7 +34,7 @@ export async function POST(req: NextRequest) {
       subdomainId,
       event: "DNS_CREATED",
       metadata: { id: record.id, type: record.type, name: record.name },
-      ip: req.headers.get("cf-connecting-ip") ?? undefined,
+      ip: requestIp(req) ?? undefined,
       userAgent: req.headers.get("user-agent") ?? undefined,
     });
     await notify(userId, "dns_created", {
