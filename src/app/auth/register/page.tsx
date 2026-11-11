@@ -72,7 +72,7 @@ export default function RegisterPage() {
         return;
       }
 
-      router.replace("/auth/verify");
+      router.replace("/auth/login");
     } catch {
       setError("An unexpected error occurred");
     } finally {

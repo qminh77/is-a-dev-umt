@@ -9,8 +9,8 @@ export function secretDigest(secret: string) {
 
 export function createPasswordAccount(db: D1Database, account: { email: string; name: string; password: string }) {
   return db.prepare(`
-    INSERT INTO users (id, email, name, password, requires_email_verification)
-    VALUES (?, ?, ?, ?, 1)
+    INSERT INTO users (id, email, name, password)
+    VALUES (?, ?, ?, ?)
     ON CONFLICT (email) DO NOTHING
     RETURNING id, email, name
   `).bind(crypto.randomUUID(), account.email, account.name, account.password)
