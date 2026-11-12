@@ -2,7 +2,11 @@
 
 **Free domains. Built for developers.**
 
-[umt.media](https://umt.media) is an independent, non-commercial community project. Developers can register a subdomain, manage its Cloudflare DNS records, and connect it to their hosting provider. The web dashboard, API, and `umt` CLI use the same DNS operations.
+[umt.media](https://umt.media) is a non-commercial community project. Developers can register a subdomain, manage its Cloudflare DNS records, and connect it to their hosting provider. The web dashboard, API, and `umt` CLI use the same DNS operations.
+
+## Origin and acknowledgments
+
+is-a-dev-umt started from the SubDNS codebase and is developed and maintained independently for the umt.media community. Thank you to `prince-m2hgamerz` and the SubDNS contributors for creating and sharing the original project. [Original SubDNS repository](https://github.com/prince-m2hgamerz/subdns)
 
 ## Run locally
 
@@ -48,6 +52,6 @@ See [Security verification](docs/security-verification.md) for the checked contr
 
 For a Vercel deployment with Cloudflare D1 and private R2, follow the [Vercel deployment guide](docs/vercel.md).
 
-## License and attribution
+## License
 
-The project is distributed under the [MIT License](LICENSE). It is derived from the [upstream SubDNS project](https://github.com/prince-m2hgamerz/subdns). The original copyright and license notice are retained.
+The project is distributed under the MIT License and retains the original copyright and license notice. [MIT License](LICENSE)
