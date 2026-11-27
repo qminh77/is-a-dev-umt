@@ -1,0 +1,36 @@
+{
+  "name": "@is-a-dev-umt/cli",
+  "version": "0.2.2",
+  "description": "Manage is-a-dev-umt subdomains and DNS records from the terminal.",
+  "bin": {
+    "umt": "dist/index.js"
+  },
+  "files": [
+    "dist/"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "prepublishOnly": "npm run build"
+  },
+  "keywords": [
+    "is-a-dev-umt",
+    "dns",
+    "subdomain",
+    "cli"
+  ],
+  "license": "MIT",
+  "type": "module",
+  "dependencies": {
+    "@is-a-dev-umt/sdk": "0.1.2",
+    "chalk": "^5.4.1",
+    "commander": "^13.1.0",
+    "conf": "^13.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.14.1",
+    "typescript": "^5.8.3"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

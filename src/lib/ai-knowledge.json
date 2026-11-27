@@ -1,0 +1,70 @@
+{
+  "project": {
+    "name": "is-a-dev-umt",
+    "website": "https://umt.media",
+    "purpose": "An independent, non-commercial community project that gives developers free subdomains.",
+    "registration_domain": "umt.media",
+    "slogan": "Free domains. Built for developers."
+  },
+  "runtime": {
+    "application": "Next.js, React, TypeScript, OpenNext and Cloudflare Workers.",
+    "database": "Cloudflare D1 stores accounts, domains, DNS metadata, settings and application records.",
+    "files": "Private Cloudflare R2 stores generated ownership certificate PDFs. D1 stores ownership, signatures and file metadata.",
+    "abuse_protection": "Cloudflare Turnstile protects public authentication forms. D1 tracks API request limits.",
+    "deployment": "Wrangler provides separate local, staging and production configurations."
+  },
+  "getting_started": {
+    "account": "Sign in or register at /auth/login and /auth/register. New password accounts complete email verification.",
+    "claim": "Open /dashboard/subdomains/new, pick an available root and a unique label, then choose how to manage DNS.",
+    "ownership": "Use /dashboard/subdomains to see domains and manage the records that belong to your account.",
+    "reserved_names": "The service reserves infrastructure names and certain names used for abuse prevention.",
+    "settings": "Use /dashboard/settings for your account, phone verification and support options."
+  },
+  "dns": {
+    "standard_mode": "Cloudflare serves records maintained by the service. Add or edit your records on the domain detail page.",
+    "delegated_mode": "Enter two to four external nameservers to manage the registered subdomain with your DNS hosting provider.",
+    "record_types": "Managed records include A, AAAA, CNAME, TXT, MX, SRV and CAA. NS records are set through delegated mode.",
+    "record_names": "Use @ for the registered subdomain itself or a relative label such as www for an additional name under it.",
+    "address_records": "A stores an IPv4 address and AAAA stores an IPv6 address.",
+    "cname": "A CNAME points to the hostname supplied by your hosting provider. It takes a hostname rather than a URL scheme or file path.",
+    "txt": "TXT records commonly hold ownership-verification values or email policy data.",
+    "mx": "MX records identify mail servers. Lower priority values are preferred.",
+    "proxy": "Cloudflare proxying is available on supported A, AAAA and CNAME records. Follow your hosting provider's DNS and certificate instructions.",
+    "propagation": "DNS resolvers may continue to use cached results until the relevant TTL expires. The dashboard can query public resolvers for the saved record's name.",
+    "recovery": "When a DNS change times out, retry the same request so the service can compare Cloudflare and D1 before proceeding.",
+    "nameservers": "The service uses the existing Cloudflare DNS zones and nameservers. Registrar and zone nameserver changes are outside the dashboard."
+  },
+  "hosting": {
+    "connecting_a_site": "Add the custom hostname to your hosting project first, then create the A, AAAA or CNAME record specified by that provider.",
+    "ownership_verification": "If the provider asks for a TXT record, use the exact name and value it shows before requesting verification again.",
+    "https": "Follow the hosting provider's HTTPS setup instructions after the DNS records resolve.",
+    "external_domains": "Custom domain verification requires the account's TXT token. Verified custom domains can be linked to a registered subdomain."
+  },
+  "api_and_cli": {
+    "api_keys": "Create and manage scoped bearer keys at /dashboard/api-keys. The full secret is shown when you create it.",
+    "cli": "Install @is-a-dev-umt/cli and run umt --help. Use an API key for authenticated domain and DNS commands.",
+    "subdomains_api": "Use /api/subdomains and /api/subdomains/{id} for registrations and domain details.",
+    "dns_api": "Use /api/dns and /api/dns/{id} for managed DNS records.",
+    "ddns": "Use a DNS write API key with /api/ddns/update or /api/nic/update. DDNS supports A and AAAA records for the owned hostname.",
+    "documentation": "API and CLI guides are available at /docs/api and /docs/cli."
+  },
+  "account_tools": {
+    "uptime": "Run an uptime check against your registered subdomain or a verified custom domain linked to it. Check history is shown under /dashboard/uptime.",
+    "notifications": "Manage event delivery options under /dashboard/settings/notifications.",
+    "webhooks": "Manage outgoing events in /dashboard/settings/webhooks. Endpoints must use an approved HTTPS hostname. Retries use a stable delivery ID.",
+    "certificates": "Download your ownership certification from the domain detail page. The public page at /verify can check the certificate's signature.",
+    "support": "Submit a report through /dashboard/report or use /contact for general questions.",
+    "account_deletion": "Delete an account from account settings. Cleanup confirms the provider DNS and stored files before deleting the account data. Retry the same request if cleanup is interrupted."
+  },
+  "plans": {
+    "community": "The default deployment offers a free Bronze plan.",
+    "current_details": "Use /api/plans or /pricing for the currently published plan descriptions and limits.",
+    "billing_history": "Historical orders and invoice downloads are available at /dashboard/billing.",
+    "payment": "Optional Cashfree checkout is controlled by the deployment. Account plan access follows confirmed, eligible orders."
+  },
+  "assistant": {
+    "search": "Public platform information is retrieved from an FTS5 index in Cloudflare D1.",
+    "account_context": "Account lookups use the signed-in user's own domain, DNS and plan data.",
+    "sources": "Use the retrieved source labels and live account data when answering. Report missing information plainly."
+  }
+}
