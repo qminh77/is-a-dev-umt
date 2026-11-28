@@ -1,3 +1,4 @@
+import { requestIp } from "@/lib/security/request-ip";
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { logActivity } from "@/lib/activity";
@@ -30,7 +31,7 @@ export async function bulkDelete(req: NextRequest, kind: "DOMAIN" | "RECORD") {
         userId,
         event: kind === "DOMAIN" ? "SUBDOMAIN_BULK_DELETED" : "DNS_BULK_DELETED",
         metadata: { ids: result.completed, count: result.completed.length },
-        ip: req.headers.get("cf-connecting-ip") ?? undefined,
+        ip: requestIp(req) ?? undefined,
         userAgent: req.headers.get("user-agent") ?? undefined,
       });
     }

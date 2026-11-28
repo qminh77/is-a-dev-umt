@@ -1,3 +1,4 @@
+import { requestIp } from "@/lib/security/request-ip";
 import { isIP } from "node:net";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
@@ -36,7 +37,7 @@ function authenticate(req: NextRequest) {
 async function update(req: NextRequest, userId: string, body: z.infer<typeof ddnsBody>) {
   const { hostname, type = "A", myip } = body;
   const recordType = type ?? "A";
-  const ip = !myip || myip.toUpperCase() === "AUTO" ? req.headers.get("cf-connecting-ip") : myip;
+  const ip = !myip || myip.toUpperCase() === "AUTO" ? requestIp(req) : myip;
   if (!ip || isIP(ip) !== (recordType === "A" ? 4 : 6)) {
     throw new DnsOperationError(400, "IP address does not match the record type");
   }
@@ -48,7 +49,7 @@ async function update(req: NextRequest, userId: string, body: z.infer<typeof ddn
     await logActivity({
       userId, subdomainId: result.subdomainId, event: "DNS_UPDATED",
       description: `DDNS update for ${hostname}`, metadata: { type: recordType, hostname, changed: true },
-      ip: req.headers.get("cf-connecting-ip") ?? undefined, userAgent: req.headers.get("user-agent") ?? undefined,
+      ip: requestIp(req) ?? undefined, userAgent: req.headers.get("user-agent") ?? undefined,
     });
   }
   return { status: result.changed ? "good" : "nochg", ip, hostname, type: recordType };

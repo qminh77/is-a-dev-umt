@@ -1,6 +1,7 @@
+import { checkHostedMonitor } from "@/lib/hosted-checks";
 import { NextRequest, NextResponse } from "next/server";
 import { getD1 } from "@/lib/db";
-import { deleteMonitor, runMonitorCheck, updateMonitor } from "@/lib/db/uptime";
+import { deleteMonitor, updateMonitor } from "@/lib/db/uptime";
 import { getUserId } from "@/lib/get-user-id";
 import { monitorErrorResponse, readMonitorPatch } from "@/lib/monitor-request";
 import { notify } from "@/lib/notifications";
@@ -37,7 +38,7 @@ export async function POST(req: NextRequest, { params }: Context) {
   const userId = await getUserId(req);
   if (!userId) return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
   try {
-    const { check, domain, recentChecks } = await runMonitorCheck(getD1(), userId, (await params).id);
+    const { check, domain, recentChecks } = await checkHostedMonitor(getD1(), userId, (await params).id);
     if (check.status === "DOWN") {
       await notify(userId, "subdomain_down", {
         ...domain, statusCode: check.statusCode ?? 0, checkedAt: new Date().toISOString(),

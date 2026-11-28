@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { brand } from "./lib/brand";
 
 import { rejectsRequestOrigin } from "./lib/security/request-origin";
+import { getDataWorker } from "./lib/db/data-worker-client";
+import { requestIp } from "./lib/security/request-ip";
 
 const SECURITY_HEADERS: Record<string, string> = {
   "X-DNS-Prefetch-Control": "on",
@@ -25,12 +27,26 @@ const SECURITY_HEADERS: Record<string, string> = {
   ].join("; "),
 };
 
-export function middleware(req: NextRequest) {
+export async function middleware(req: NextRequest) {
+  const hosted = Boolean(process.env.CLOUDFLARE_DATA_URL);
   if (
-    process.env.NODE_ENV === "development" &&
-    rejectsRequestOrigin(req, process.env.APP_URL ?? process.env.NEXTAUTH_URL ?? brand.url, true)
+    (hosted || process.env.NODE_ENV === "development") &&
+    rejectsRequestOrigin(req, process.env.APP_URL ?? process.env.NEXTAUTH_URL ?? brand.url, !hosted)
   ) {
     return NextResponse.json({ error: "CSRF validation failed" }, { status: 403 });
+  }
+  if (hosted && req.nextUrl.pathname.startsWith("/api/") && req.method !== "OPTIONS") {
+    const ip = requestIp(req) ?? "unknown";
+    try {
+      const limit = await getDataWorker()!.json<{ allowed: boolean }>("/rate", { ip });
+      if (!limit.allowed) return NextResponse.json({ error: "Too many requests" }, {
+        status: 429, headers: { "Retry-After": "60", "Cache-Control": "no-store" },
+      });
+    } catch {
+      return NextResponse.json({ error: "Service temporarily unavailable" }, {
+        status: 503, headers: { "Retry-After": "10", "Cache-Control": "no-store" },
+      });
+    }
   }
 
   const response = NextResponse.next();

@@ -1,3 +1,4 @@
+import { requestIp } from "@/lib/security/request-ip";
 import { NextRequest, NextResponse } from "next/server";
 import { getD1 } from "@/lib/db";
 import { createApiKey, listApiKeys } from "@/lib/db/api-key-store";
@@ -40,7 +41,7 @@ export async function POST(req: NextRequest) {
     userId,
     event: "API_KEY_CREATED",
     metadata: { keyId: id, name: body.data.name },
-    ip: req.headers.get("cf-connecting-ip") ?? "",
+    ip: requestIp(req) ?? "",
     userAgent: req.headers.get("user-agent") ?? "",
   });
   await notify(userId, "api_key_created", { name: body.data.name }).catch(() => undefined);

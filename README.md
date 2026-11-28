@@ -46,6 +46,8 @@ D1 stores application data, including identity, DNS operation state, billing his
 
 See [Security verification](docs/security-verification.md) for the checked controls and local test coverage.
 
+For a Vercel deployment with Cloudflare D1 and private R2, follow the [Vercel deployment guide](docs/vercel.md).
+
 ## License and attribution
 
 The project is distributed under the [MIT License](LICENSE). It is derived from the [upstream SubDNS project](https://github.com/prince-m2hgamerz/subdns). The original copyright and license notice are retained.

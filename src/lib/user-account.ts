@@ -1,8 +1,8 @@
 import "server-only";
-import { getCloudflareContext } from "@opennextjs/cloudflare";
+import { getDataBindings } from "@/lib/db/bindings";
 import { createDnsBatchProvider } from "./cloudflare";
 import { deleteAccount } from "./db/account-deletion";
 
 export function deleteUserAccount(userId: string) {
-  return deleteAccount(getCloudflareContext().env, createDnsBatchProvider(), userId);
+  return deleteAccount(getDataBindings(), createDnsBatchProvider(), userId);
 }

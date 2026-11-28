@@ -1,3 +1,4 @@
+import { requestIp } from "@/lib/security/request-ip";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { logActivity } from "@/lib/activity";
@@ -45,7 +46,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     const [subdomain] = await readAdminSubdomains({ id });
     await logActivity({
       userId: auth.userId, subdomainId: id, event: "ADMIN_SUBDOMAIN_UPDATED", metadata: { id, status },
-      ip: req.headers.get("cf-connecting-ip") ?? undefined,
+      ip: requestIp(req) ?? undefined,
       userAgent: req.headers.get("user-agent") ?? undefined,
     });
     return NextResponse.json(subdomain);
@@ -67,7 +68,7 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ id: s
     if (subdomain) {
       await logActivity({
         userId: auth.userId, event: "ADMIN_SUBDOMAIN_DELETED", metadata: { id, domain: subdomain.full_domain },
-        ip: req.headers.get("cf-connecting-ip") ?? undefined,
+        ip: requestIp(req) ?? undefined,
         userAgent: req.headers.get("user-agent") ?? undefined,
       });
     }

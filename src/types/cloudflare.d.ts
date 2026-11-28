@@ -1,8 +1,19 @@
 type D1Database = import("@cloudflare/workers-types").D1Database;
 
+interface CertificateObjectStorage {
+  put(key: string, contents: Uint8Array<ArrayBuffer>, options: { httpMetadata: { contentType: string } }): Promise<unknown>;
+  get(key: string): Promise<{
+    size: number;
+    httpMetadata?: { contentType?: string };
+    arrayBuffer(): Promise<ArrayBuffer>;
+  } | null>;
+  head(key: string): Promise<{ size: number } | null>;
+  delete(keys: string | string[]): Promise<void>;
+}
+
 interface CloudflareEnv {
   DB: D1Database;
-  STORAGE: import("@cloudflare/workers-types").R2Bucket;
+  STORAGE: CertificateObjectStorage;
   APP_URL?: string;
   WEBHOOK_ALLOWED_HOSTS?: string;
 }

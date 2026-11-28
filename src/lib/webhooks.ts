@@ -1,4 +1,7 @@
 import "server-only";
+import { after } from "next/server";
+import { getD1 } from "./db";
+import { getDataWorker } from "./db/data-worker-client";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { dispatchWebhooks, enqueueWebhooks } from "./webhook-dispatch";
 import type { WebhookEvent } from "./webhook-events";
@@ -8,9 +11,17 @@ export function webhookOptions() {
 }
 
 export async function deliverWebhooks(userId: string, event: WebhookEvent, data: Record<string, unknown>) {
-  const { env, ctx } = getCloudflareContext();
-  if (!await enqueueWebhooks(env.DB, userId, event, data)) return;
-  ctx.waitUntil(dispatchWebhooks(env.DB, webhookOptions(), userId).catch((error: unknown) => {
-    console.error("Webhook dispatch needs retry", error instanceof Error ? error.name : "unknown");
-  }));
+  const db = getD1();
+  if (!await enqueueWebhooks(db, userId, event, data)) return;
+  const worker = getDataWorker();
+  const dispatch = async () => {
+    try {
+      if (worker) await worker.json("/webhook/dispatch", { userId });
+      else await dispatchWebhooks(db, webhookOptions(), userId);
+    } catch (error) {
+      console.error("Webhook dispatch needs retry", error instanceof Error ? error.name : "unknown");
+    }
+  };
+  if (worker) after(dispatch);
+  else getCloudflareContext().ctx.waitUntil(dispatch());
 }

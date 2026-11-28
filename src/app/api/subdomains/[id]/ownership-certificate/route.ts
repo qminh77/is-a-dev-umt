@@ -10,7 +10,7 @@ import {
   type CertificatePayload,
 } from "@/lib/certificates";
 import { getOwnershipCertificatePdf, saveOwnershipCertificate } from "@/lib/db/ownership-certificates";
-import { getCloudflareContext } from "@opennextjs/cloudflare";
+import { getDataBindings } from "@/lib/db/bindings";
 
 export const runtime = "nodejs";
 
@@ -55,7 +55,7 @@ export async function GET(
 
     const existingId = req.nextUrl.searchParams.get("cert");
     if (existingId) {
-      const existing = await getOwnershipCertificatePdf(getCloudflareContext().env, existingId, id, userId);
+      const existing = await getOwnershipCertificatePdf(getDataBindings(), existingId, id, userId);
       return existing
         ? certificatePdfResponse(existing.pdf, existing.fullDomain)
         : NextResponse.json({ error: "Certificate not found" }, { status: 404 });
@@ -277,7 +277,7 @@ export async function GET(
     });
 
     const bytes = new Uint8Array(pdf);
-    await saveOwnershipCertificate(getCloudflareContext().env, payload, userId, signature, bytes);
+    await saveOwnershipCertificate(getDataBindings(), payload, userId, signature, bytes);
     return certificatePdfResponse(bytes, fullDomain);
   } catch {
     console.error("Certificate generation or storage failed");

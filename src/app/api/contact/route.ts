@@ -1,3 +1,4 @@
+import { requestIp } from "@/lib/security/request-ip";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { logActivity } from "@/lib/activity";
@@ -21,7 +22,7 @@ export async function POST(req: NextRequest) {
   if (!body.success) return NextResponse.json({ error: "Invalid contact details" }, { status: 400 });
 
   const db = getD1();
-  const ip = req.headers.get("cf-connecting-ip") ?? undefined;
+  const ip = requestIp(req) ?? undefined;
   const limiter = await hashKey(`contact:${ip ?? "local"}`);
   if (!await takeRateLimit(db, limiter, 5, 900)) {
     return NextResponse.json({ error: "Too many contact submissions. Try again later." },

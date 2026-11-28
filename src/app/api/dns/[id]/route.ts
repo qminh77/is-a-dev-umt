@@ -1,3 +1,4 @@
+import { requestIp } from "@/lib/security/request-ip";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { logActivity } from "@/lib/activity";
@@ -34,7 +35,7 @@ export async function PATCH(
       subdomainId: record.subdomain_id,
       event: "DNS_UPDATED",
       metadata: { id, type: record.type, name: record.name },
-      ip: req.headers.get("cf-connecting-ip") ?? undefined,
+      ip: requestIp(req) ?? undefined,
       userAgent: req.headers.get("user-agent") ?? undefined,
     });
     await notify(userId, "dns_updated", {
@@ -61,7 +62,7 @@ export async function DELETE(
       subdomainId: record.subdomainId,
       event: "DNS_DELETED",
       metadata: { id, type: record.type, name: record.name },
-      ip: req.headers.get("cf-connecting-ip") ?? undefined,
+      ip: requestIp(req) ?? undefined,
       userAgent: req.headers.get("user-agent") ?? undefined,
     });
     return NextResponse.json({ success: true });

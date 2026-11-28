@@ -1,3 +1,4 @@
+import { requestIp } from "@/lib/security/request-ip";
 import { NextRequest, NextResponse } from "next/server";
 import { getD1 } from "@/lib/db";
 import { deleteApiKey, updateApiKey } from "@/lib/db/api-key-store";
@@ -20,7 +21,7 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
 
   await logActivity({
     userId, event: "API_KEY_UPDATED", metadata: { keyId: id },
-    ip: req.headers.get("cf-connecting-ip") ?? "", userAgent: req.headers.get("user-agent") ?? "",
+    ip: requestIp(req) ?? "", userAgent: req.headers.get("user-agent") ?? "",
   });
   return NextResponse.json({ success: true });
 }
@@ -35,7 +36,7 @@ export async function DELETE(req: NextRequest, { params }: { params: Promise<{ i
 
   await logActivity({
     userId, event: "API_KEY_DELETED", metadata: { keyId: id, name: deleted.name },
-    ip: req.headers.get("cf-connecting-ip") ?? "", userAgent: req.headers.get("user-agent") ?? "",
+    ip: requestIp(req) ?? "", userAgent: req.headers.get("user-agent") ?? "",
   });
   return NextResponse.json({ success: true });
 }

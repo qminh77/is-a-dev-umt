@@ -1,3 +1,4 @@
+import { requestIp } from "@/lib/security/request-ip";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { logActivity } from "@/lib/activity";
@@ -35,7 +36,7 @@ export async function POST(req: NextRequest) {
     await logActivity({
       userId: auth.userId, subdomainId, event: "ADMIN_DNS_CREATED",
       metadata: { id: record.id, type: record.type, name: record.name },
-      ip: req.headers.get("cf-connecting-ip") ?? undefined,
+      ip: requestIp(req) ?? undefined,
       userAgent: req.headers.get("user-agent") ?? undefined,
     });
     return NextResponse.json({ record: { ...record,
