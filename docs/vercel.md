@@ -11,7 +11,7 @@ Vercel runs Next.js, including authentication, dashboard rendering, and the publ
 
 ## Vercel
 
-Use the Next.js preset, Node.js 24, and the `npm run build` build command. Add the following environment variables to the deployment environment.
+Use the Next.js preset and the `npm run build` build command. The package declares its supported Node.js range. Vercel Functions run in Singapore (`sin1`), near the project's D1 deployment. Add the following environment variables to the deployment environment.
 
 | Variables | Purpose |
 | --- | --- |
