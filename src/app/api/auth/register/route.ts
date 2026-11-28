@@ -4,7 +4,7 @@ import { z } from "zod";
 import { getD1 } from "@/lib/db";
 import { createPasswordAccount } from "@/lib/db/account-identity";
 import { getUserByEmail } from "@/lib/db/users";
-import { accountEmail, accountPassword, sendAccountEmail } from "@/lib/security/account-email";
+import { accountEmail, accountPassword } from "@/lib/security/account-email";
 import { requireTurnstile } from "@/lib/security/turnstile";
 import { getSettings } from "@/lib/settings-store";
 
@@ -40,11 +40,10 @@ export async function POST(req: Request) {
     });
     if (!user) return NextResponse.json({ success: false, error: "Email already registered" }, { status: 409 });
 
-    const sent = await sendAccountEmail(user, "verify-email").catch(() => false);
     return NextResponse.json({
       success: true,
-      message: sent ? "Check your email for the verification link." : "Account created. Request a verification email to continue.",
-      verificationEmailSent: sent,
+      message: "Account created. You can sign in now.",
+      verificationEmailSent: false,
       data: user,
     }, { status: 201, headers: { "Cache-Control": "no-store" } });
   } catch {

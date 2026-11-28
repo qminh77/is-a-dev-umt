@@ -163,6 +163,8 @@ test("D1 enforces account identity, one-time tokens, and session revocation", as
   const accounts = creates.filter(Boolean);
   assert.equal(accounts.length, 1);
   const [user] = accounts;
+  assert.deepEqual(await DB.prepare("SELECT requires_email_verification, email_verified FROM users WHERE id = ?")
+    .bind(user.id).first(), { requires_email_verification: 0, email_verified: null });
   const oauth = {
     provider: "google", providerAccountId: "oauth-subject", verifiedEmail: user.email,
     name: "Member", image: null, allowCreate: true,
@@ -201,6 +203,22 @@ test("D1 enforces account identity, one-time tokens, and session revocation", as
   const link = await issueAccountToken(DB, { id: phoneId, email: newContact }, "verify-email", cutoff);
   assert.equal(await redeemAccountToken(DB, link, { purpose: "verify-email" }, cutoff), true);
   assert.equal((await DB.prepare("SELECT email FROM users WHERE id = ?").bind(phoneId).first()).email, newContact);
+});
+
+test("upgrades pending password signups without verifying their addresses or changing admin activation", async (t) => {
+  const { env: { DB } } = await platformFor(t);
+  await DB.prepare(`
+    INSERT INTO users (id, email, password, role, requires_email_verification)
+    VALUES ('member', 'member@example.com', 'stored-password-hash', 'USER', 1),
+      ('admin', 'admin@example.com', 'stored-password-hash', 'ADMIN', 1)
+  `).run();
+  const migration = await readFile(new URL("../migrations/d1/0016_password_signup_without_email_verification.sql", import.meta.url), "utf8");
+  await DB.prepare(migration).run();
+  const { results } = await DB.prepare("SELECT id, requires_email_verification, email_verified FROM users ORDER BY id").all();
+  assert.deepEqual(results, [
+    { id: "admin", requires_email_verification: 1, email_verified: null },
+    { id: "member", requires_email_verification: 0, email_verified: null },
+  ]);
 });
 
 test("migrates account exports and protects API key quotas and tenant scope", async (t) => {
